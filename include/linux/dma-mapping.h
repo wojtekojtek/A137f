@@ -124,6 +124,12 @@
 #define DMA_ERROR_CODE       (~(dma_addr_t)0)
 
 /*
+ * DMA_ATTR_OVERWRITE: The device is expected to overwrite the entire
+ * mapped size.
+ */
+#define DMA_ATTR_OVERWRITE		(1UL << 19)
+
+/*
  * A dma_addr_t can hold any valid DMA or bus address for the platform.
  * It can be given to a device to use as a DMA source or target.  A CPU cannot
  * reference a dma_addr_t directly because there may be translation between
