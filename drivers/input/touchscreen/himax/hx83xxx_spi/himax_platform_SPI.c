@@ -16,6 +16,7 @@
 #include "himax_common.h"
 #include "himax_platform_SPI.h"
 #include <linux/spi/spi.h>
+#include <linux/fb.h>
 
 
 int i2c_error_count;
@@ -1198,6 +1199,35 @@ static int himax_common_early_resume(struct device *dev)
 }
 #endif
 
+static int himax_fb_notifier(struct notifier_block *nb, unsigned long event, void *data)
+{
+	struct himax_ts_data *ts = container_of(nb, struct himax_ts_data, fb_notif);
+	struct fb_event *evdata = data;
+	int *blank;
+
+	if (!evdata || !evdata->data || !evdata->info || evdata->info->node)
+		return NOTIFY_DONE;
+
+	if (!ts->initialized)
+		return NOTIFY_DONE;
+
+	blank = evdata->data;
+
+	if (*blank == FB_BLANK_UNBLANK) {
+		if (event == FB_EARLY_EVENT_BLANK)
+			himax_chip_common_early_resume(ts);
+		else if (event == FB_EVENT_BLANK)
+			himax_chip_common_late_resume(ts);
+	} else if (*blank == FB_BLANK_POWERDOWN) {
+		if (event == FB_EARLY_EVENT_BLANK)
+			himax_chip_common_early_suspend(ts);
+		else if (event == FB_EVENT_BLANK)
+			himax_chip_common_late_suspend(ts);
+	}
+
+	return NOTIFY_DONE;
+}
+
 static int himax_reboot_notifier(struct notifier_block *this,
 		unsigned long code, void *unused)
 {
@@ -1444,6 +1474,9 @@ int himax_chip_common_probe(struct spi_device *spi)
 	ts->reboot_notifier.notifier_call = himax_reboot_notifier;
 	register_reboot_notifier(&ts->reboot_notifier);
 
+	ts->fb_notif.notifier_call = himax_fb_notifier;
+	fb_register_client(&ts->fb_notif);
+
 #if defined(HX_USB_DETECT_GLOBAL)
 	ts->USB_detect_flag = USB_PLUG_DETACHED;
 #if IS_ENABLED(CONFIG_VBUS_NOTIFIER)
@@ -1481,6 +1514,8 @@ err_alloc_gbuffer_failed:
 int himax_chip_common_remove(struct spi_device *spi)
 {
 	struct himax_ts_data *ts = spi_get_drvdata(spi);
+
+	fb_unregister_client(&ts->fb_notif);
 
 #if IS_ENABLED(CONFIG_INPUT_SEC_NOTIFIER)
 	sec_input_unregister_notify(&ts->himax_input_nb);

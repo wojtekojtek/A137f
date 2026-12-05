@@ -507,6 +507,7 @@ struct himax_ts_data {
 	int bus_speed;
 
 	struct notifier_block reboot_notifier;
+	struct notifier_block fb_notif;
 
 #if IS_ENABLED(CONFIG_INPUT_SEC_NOTIFIER)
 	struct notifier_block himax_input_nb;
