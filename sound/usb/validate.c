@@ -241,6 +241,15 @@ static bool validate_midi_out_jack(const void *p,
 		d->bLength >= sizeof(*d) + d->bNrInputPins * 2;
 }
 
+static bool validate_power_domain_descriptor(const void *p,
+				   const struct usb_desc_validator *v)
+{
+	const struct uac3_power_domain_descriptor *d = p;
+
+	pr_info("%s d->bLength=%hhu %zu %hhu\n", __func__, d->bLength, sizeof(*d), d->bNrEntities);
+	return d->bLength >= sizeof(*d) + d->bNrEntities;
+}
+
 #define FIXED(p, t, s) { .protocol = (p), .type = (t), .size = sizeof(s) }
 #define FUNC(p, t, f) { .protocol = (p), .type = (t), .func = (f) }
 

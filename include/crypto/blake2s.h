@@ -45,6 +45,9 @@ enum blake2s_iv {
 void blake2s_update(struct blake2s_state *state, const u8 *in, size_t inlen);
 void blake2s_final(struct blake2s_state *state, u8 *out);
 
+void blake2s256_hmac(u8 *out, const u8 *in, const u8 *key, const size_t inlen,
+		     const size_t keylen);
+
 static inline void blake2s_init_param(struct blake2s_state *state,
 				      const u32 param)
 {
