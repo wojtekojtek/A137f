@@ -2074,8 +2074,6 @@ static int ffs_func_eps_enable(struct ffs_function *func)
 
 	pr_info("%s +\n", __func__);
 	spin_lock_irqsave(&func->ffs->eps_lock, flags);
-	/* Blocking inode NULL */
-	mutex_lock(&ffs->mutex);
 	ffs = func->ffs;
 	ep = func->eps;
 	epfile = ffs->epfiles;
