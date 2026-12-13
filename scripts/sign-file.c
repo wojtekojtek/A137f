@@ -29,6 +29,13 @@
 #include <openssl/err.h>
 #include <openssl/engine.h>
 
+#ifdef OPENSSL_IS_BORINGSSL
+static ENGINE *ENGINE_by_id(const char *id) { return NULL; }
+static int ENGINE_init(ENGINE *e) { return 0; }
+static int ENGINE_ctrl_cmd_string(ENGINE *e, const char *c, const char *a, int o) { return 0; }
+static int ENGINE_ctrl_cmd(ENGINE *e, const char *c, long i, void *p, void (*f)(void), int o) { return 0; }
+#endif
+
 /*
  * OpenSSL 3.0 deprecates the OpenSSL's ENGINE API.
  *
