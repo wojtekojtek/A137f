@@ -407,9 +407,14 @@ endif
 # Bundled LLVM tools. LTO/CFI need LD_IS_LLD, so Kconfig is evaluated with
 # ld.lld; regular builds keep GNU ld unless CONFIG_LTO_CLANG is set.
 LLVM_BIN := $(srctree)/toolchain/clang/host/linux-x86/clang-r383902/bin
+# LTO/CFI need LD_IS_LLD. Kconfig records $(LD)/$(AR)/$(NM), so they must have the
+# same value for defconfig, syncconfig and the build itself: use the bundled LLVM
+# tools for *_defconfig and whenever .config has LTO enabled, GNU tools otherwise.
 ifeq ($(LLVM),)
-ifneq ($(filter %config,$(MAKECMDGOALS)),)
+ifneq ($(filter %_defconfig,$(MAKECMDGOALS))$(shell grep -qs '^CONFIG_LTO_CLANG=y' $(objtree)/.config && echo y),)
 LD		= $(LLVM_BIN)/ld.lld
+AR		= $(LLVM_BIN)/llvm-ar
+NM		= $(LLVM_BIN)/llvm-nm
 endif
 endif
 PAHOLE		= pahole
@@ -649,16 +654,8 @@ endif
 ifdef CONFIG_LTO_CLANG
 # use llvm-ar for building symbol tables from IR files, and llvm-nm instead
 # of objdump for processing symbol versions and exports
-ifeq ($(LLVM),)
-LD		= $(LLVM_BIN)/ld.lld
-AR		= $(LLVM_BIN)/llvm-ar
-NM		= $(LLVM_BIN)/llvm-nm
-LLVM_AR		:= $(LLVM_BIN)/llvm-ar
-LLVM_NM		:= $(LLVM_BIN)/llvm-nm
-else
-LLVM_AR		:= llvm-ar
-LLVM_NM		:= llvm-nm
-endif
+LLVM_AR		:= $(if $(LLVM),llvm-ar,$(LLVM_BIN)/llvm-ar)
+LLVM_NM		:= $(if $(LLVM),llvm-nm,$(LLVM_BIN)/llvm-nm)
 export LLVM_AR LLVM_NM
 endif
 
