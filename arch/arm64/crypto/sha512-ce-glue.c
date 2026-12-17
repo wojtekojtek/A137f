@@ -30,6 +30,15 @@ asmlinkage void sha512_ce_transform(struct sha512_state *sst, u8 const *src,
 
 asmlinkage void sha512_block_data_order(u64 *digest, u8 const *src, int blocks);
 
+#ifdef CONFIG_CFI_CLANG
+static inline void __cfi_sha512_block_data_order(struct sha512_state *sst,
+						 u8 const *src, int blocks)
+{
+	sha512_block_data_order((u64 *)sst->state, src, blocks);
+}
+#define sha512_block_data_order __cfi_sha512_block_data_order
+#endif
+
 static int sha512_ce_update(struct shash_desc *desc, const u8 *data,
 			    unsigned int len)
 {

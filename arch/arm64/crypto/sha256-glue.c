@@ -34,6 +34,24 @@ EXPORT_SYMBOL(sha256_block_data_order);
 asmlinkage void sha256_block_neon(u32 *digest, const void *data,
 				  unsigned int num_blks);
 
+#ifdef CONFIG_CFI_CLANG
+static inline void __cfi_sha256_block_data_order(struct sha256_state *sst, u8 const *src,
+                                                 int blocks)
+{
+	sha256_block_data_order(sst->state, src, blocks);
+}
+#define sha256_block_data_order __cfi_sha256_block_data_order
+#endif
+
+#ifdef CONFIG_CFI_CLANG
+static inline void __cfi_sha256_block_neon(struct sha256_state *sst, u8 const *src,
+                                           int blocks)
+{
+	sha256_block_neon(sst->state, src, blocks);
+}
+#define sha256_block_neon __cfi_sha256_block_neon
+#endif
+
 static int sha256_update(struct shash_desc *desc, const u8 *data,
 			 unsigned int len)
 {

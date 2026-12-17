@@ -29,6 +29,15 @@ asmlinkage void sha512_block_data_order(u32 *digest, const void *data,
 					unsigned int num_blks);
 EXPORT_SYMBOL(sha512_block_data_order);
 
+#ifdef CONFIG_CFI_CLANG
+static inline void __cfi_sha512_block_data_order(struct sha512_state *sst,
+						 u8 const *src, int blocks)
+{
+	sha512_block_data_order((u32 *)sst->state, src, blocks);
+}
+#define sha512_block_data_order __cfi_sha512_block_data_order
+#endif
+
 static int sha512_update(struct shash_desc *desc, const u8 *data,
 			 unsigned int len)
 {
