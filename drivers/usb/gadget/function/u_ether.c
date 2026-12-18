@@ -712,7 +712,7 @@ static netdev_tx_t eth_start_xmit(struct sk_buff *skb,
 	u16			cdc_filter = 0;
 	bool			multi_pkt_xfer = false;
 	uint32_t		max_size = 0;
-	struct skb_shared_info	*pinfo;
+	struct skb_shared_info	*pinfo = NULL;
 	skb_frag_t		*frag;
 	unsigned int		frag_cnt = 0;
 	unsigned int		frag_idx = 0;
@@ -723,10 +723,8 @@ static netdev_tx_t eth_start_xmit(struct sk_buff *skb,
 	static DEFINE_RATELIMIT_STATE(ratelimit1, 1 * HZ, 2);
 	static DEFINE_RATELIMIT_STATE(ratelimit2, 1 * HZ, 2);
 
-	if (!skb)
-		return -EINVAL;
-
-	pinfo = skb_shinfo(skb);
+	if (skb)
+		pinfo = skb_shinfo(skb);
 
 	spin_lock_irqsave(&dev->lock, flags);
 	if (dev->port_usb) {
@@ -770,7 +768,8 @@ static netdev_tx_t eth_start_xmit(struct sk_buff *skb,
 		skb = dev->wrap(dev->port_usb, skb);
 	spin_unlock_irqrestore(&dev->lock, flags);
 	if (!skb) {
-		if (!dev->port_usb->supports_multi_frame)
+		/* NCM timer flush uses NULL skb; wrap may buffer and return NULL. */
+		if (!dev->port_usb || !dev->port_usb->supports_multi_frame)
 			dev->net->stats.tx_dropped++;
 		return NETDEV_TX_OK;
 	}
