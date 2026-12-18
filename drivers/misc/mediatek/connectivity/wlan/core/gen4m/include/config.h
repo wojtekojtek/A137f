@@ -1155,11 +1155,10 @@
 
 #define WLAN_INCLUDE_PROC                   1
 
-#if CFG_TC10_FEATURE
+/* Samsung /sys/wifi nodes (mac_addr, feature, ...) are needed by macloader
+ * regardless of CFG_TC10_FEATURE
+ */
 #define WLAN_INCLUDE_SYS                   1
-#else
-#define WLAN_INCLUDE_SYS                   0
-#endif
 
 /*------------------------------------------------------------------------------
  * Flags of Sniffer SUPPORT
@@ -1687,7 +1686,7 @@
  */
 #define CFG_SUPPORT_TPUT_ON_BIG_CORE 1
 
-#if WLAN_INCLUDE_SYS
+#if CFG_TC10_FEATURE
 #define CFG_SUPPORT_CABLE_DETECT 1
 #else
 #define CFG_SUPPORT_CABLE_DETECT 0
